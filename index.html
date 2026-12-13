@@ -409,6 +409,11 @@ function ago(iso) {
   if (diff < 86400 * 30) return `${Math.floor(diff / (86400 * 7))}주 전`;
   return fmtDate(iso);
 }
+function whoLabel(m) {
+  if (!m || !m.sender) return "";
+  const role = m.role === "CEO" ? "대표" : "팀원";
+  return esc(m.sender) === role ? role : `${esc(m.sender)} (${role})`;
+}
 function toast(msg) {
   const el = $("#toast"); el.textContent = msg; el.classList.add("show");
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2200);
@@ -467,7 +472,7 @@ function renderShell() {
     <header class="topbar">
       <div class="brand">
         <div class="mark" aria-hidden="true">${LOGO}</div>
-        <div><h1>유튜브 트래커</h1><p>${state.me ? esc(state.me.sender) + (state.me.role === "CEO" ? " (대표)" : "") : "공개 열람 모드"} · 떡상 찾기</p></div>
+        <div><h1>유튜브 트래커</h1><p>${state.me ? whoLabel(state.me) : "공개 열람 모드"} · 떡상 찾기</p></div>
       </div>
       <div class="top-actions">
         <button class="quota-chip" data-act="usage" aria-label="유튜브 API 사용량"><span class="dot"></span><span id="quotaText">${state.usage ? fmtNum(state.usage.remaining) : "쿼터"}</span></button>
@@ -811,7 +816,7 @@ function openSettings(opts = {}) {
   const t = localStorage.getItem(LS.theme) || "cocoa";
   const f = localStorage.getItem(LS.font) || "pretendard";
   const u = state.usage;
-  const meName = state.me ? esc(state.me.sender) + (state.me.role === "CEO" ? " (대표)" : " (팀원)") : "";
+  const meName = whoLabel(state.me);
   const w = sheet(`
     <h3>설정</h3>
     <p class="sub">${state.me ? `로그인: ${meName}` : "공개 열람 모드 — 조회·검색·CSV는 누구나, 저장·수정은 팀 코드로"}</p>
@@ -857,7 +862,7 @@ function openSettings(opts = {}) {
       localStorage.setItem(LS.code, v);
       w.remove();
       await reloadAll();
-      toast(`로그인: ${me.sender}` + (me.role === "CEO" ? " (대표)" : ""));
+      toast(`로그인: ${whoLabel(me)}`);
     } catch (e) {
       state.code = prevCode;
       state.me = prevMe;
