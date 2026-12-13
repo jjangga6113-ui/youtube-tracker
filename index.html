@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="cocoa" data-font="pretendard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12100f" id="metaTheme">
+<title>유튜브 트래커 · 떡상 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Nanum+Gothic:wght@400;700;800&display=swap">
+<style>
+:root{
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px; --sp-8:32px;
+  --ok:#4ade80; --warn:#f5b942; --danger:#fb7185; --info:#7cc4ff;
+  --shadow:0 10px 30px rgba(0,0,0,.25);
+}
+html[data-theme="cocoa"]{
+  --bg:#12100f; --bg-2:#0c0a09; --surface:#1b1714; --surface-2:#241e19; --surface-3:#2e2620;
+  --line:rgba(255,236,214,.13); --line-strong:rgba(255,236,214,.24);
+  --text:#f7efe6; --text-2:#cbbba9; --text-3:#a08c7a;
+  --accent:#eab776; --accent-2:#f3cd98; --accent-ink:#2a1c0e;
+  --chip:rgba(255,236,214,.06); --chip-active:rgba(234,183,118,.16);
+  --hl:#ffd39a;
+}
+html[data-theme="midnight"]{
+  --bg:#0b1220; --bg-2:#070d18; --surface:#131d31; --surface-2:#182542; --surface-3:#1f2f52;
+  --line:rgba(148,163,184,.24); --line-strong:rgba(148,163,184,.4);
+  --text:#eaf0fd; --text-2:#aebdd8; --text-3:#8496b4;
+  --accent:#5c93ff; --accent-2:#82adff; --accent-ink:#06101f;
+  --chip:rgba(148,163,184,.09); --chip-active:rgba(92,147,255,.18);
+  --hl:#9dc0ff;
+}
+html[data-theme="light"]{
+  --bg:#f5f4f1; --bg-2:#ebe9e4; --surface:#ffffff; --surface-2:#f4f2ee; --surface-3:#eae7e0;
+  --line:#e2ded6; --line-strong:#cfc9bf;
+  --text:#1c1a17; --text-2:#544e46; --text-3:#786f65;
+  --accent:#2f6b4f; --accent-2:#3d8463; --accent-ink:#ffffff;
+  --chip:#f0eee8; --chip-active:#dfeae3;
+  --hl:#1f5c42;
+  --shadow:0 10px 26px rgba(60,50,30,.1);
+}
+html[data-theme="olive"]{
+  --bg:#0f1410; --bg-2:#090d0a; --surface:#16201a; --surface-2:#1d2a22; --surface-3:#253529;
+  --line:rgba(190,214,170,.16); --line-strong:rgba(190,214,170,.3);
+  --text:#eef4ea; --text-2:#bccbb7; --text-3:#93a48f;
+  --accent:#a8cf6d; --accent-2:#c2e28f; --accent-ink:#15200d;
+  --chip:rgba(190,214,170,.08); --chip-active:rgba(168,207,109,.17);
+  --hl:#c8e79a;
+}
+html[data-font="pretendard"] body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html[data-font="noto"] body{font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif}
+html[data-font="nanum"] body{font-family:"Nanum Gothic",-apple-system,"Apple SD Gothic Neo",sans-serif}
+html[data-font="system"] body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(120% 60% at 50% -10%, var(--surface) 0%, var(--bg) 55%) , var(--bg);
+  background-attachment:fixed;
+  color:var(--text); font-size:16px; line-height:1.55;
+  min-height:100dvh; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* ---------- shell ---------- */
+.app{max-width:760px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:0 -16px;
+  background:linear-gradient(180deg,var(--bg) 72%,color-mix(in srgb,var(--bg) 80%,transparent));
+  backdrop-filter:blur(14px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand .mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,var(--surface-3),var(--surface));border:1px solid var(--line-strong);
+  font-size:19px;
+}
+.brand h1{font-size:17px;line-height:1.25;margin:0;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.brand p{margin:1px 0 0;font-size:11.5px;color:var(--text-3);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:6px;flex:none}
+.quota-chip{
+  display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--chip);font-size:11.5px;color:var(--text-2);font-weight:600;
+}
+.quota-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--chip);color:var(--text-2)}
+.iconbtn:active{transform:scale(.96)}
+.iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.tabs{
+  position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:25;display:flex;gap:4px;
+  margin:0 -16px 18px;padding:4px 16px 12px;
+  background:linear-gradient(180deg,var(--bg) 76%,transparent);
+}
+.tab{
+  flex:1;min-height:44px;border-radius:12px;border:1px solid transparent;background:var(--chip);
+  color:var(--text-2);font-size:13.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 8px;transition:background .15s,color .15s;
+}
+.tab.active{background:var(--surface-2);border-color:var(--line-strong);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.tab .cnt{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--chip-active);color:var(--accent)}
+
+/* ---------- common ---------- */
+.card{
+  background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--bg)));
+  border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;
+}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.hint{font-size:11.5px;color:var(--text-3);font-weight:500}
+.badge{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:.02em;background:var(--chip-active);color:var(--accent)}
+.badge.line{background:transparent;border:1px solid var(--line-strong);color:var(--text-2)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;
+  border-radius:12px;border:1px solid var(--line-strong);background:var(--chip);color:var(--text);
+  font-size:13.5px;font-weight:700;transition:transform .12s,background .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(160deg,var(--accent-2),var(--accent));border-color:transparent;color:var(--accent-ink);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 22%,transparent)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:12.5px;border-radius:10px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.55}
+.chipbtn{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--text-2);font-size:12.5px;font-weight:700}
+.chipbtn.active{background:var(--chip-active);border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent)}
+.empty{text-align:center;padding:36px 20px;color:var(--text-2)}
+.empty .em{font-size:34px;margin-bottom:8px}
+.empty p{margin:0 0 16px;font-size:13.5px;color:var(--text-2);line-height:1.6}
+.skeleton{background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface-3) 37%,var(--surface-2) 63%);background-size:400% 100%;animation:sk 1.3s ease infinite;border-radius:10px}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- tracker ---------- */
+.chswrap{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chswrap::-webkit-scrollbar{display:none}
+.chsw{display:flex;align-items:center;gap:8px;flex:none;height:40px;padding:0 14px 0 5px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:12.5px;font-weight:700;color:var(--text-2);max-width:200px}
+.chsw img,.chsw .ph{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--surface-3);flex:none}
+.chsw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chsw.active{background:var(--surface-2);border-color:var(--line-strong);color:var(--text)}
+.chsw.add{border-style:dashed;color:var(--accent);background:transparent;padding:0 14px}
+
+.hero{display:flex;gap:12px;align-items:center}
+.hero .avatar{width:56px;height:56px;border-radius:16px;object-fit:cover;border:1px solid var(--line-strong);flex:none;background:var(--surface-3)}
+.hero .who{min-width:0;flex:1}
+.hero h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .handle{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-3);font-weight:600;margin-top:2px}
+.hero .avatar-wrap{position:relative}
+
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.stats3>div{padding:12px 10px;border-right:1px solid var(--line);min-width:0}
+.stats3>div:last-child{border-right:0}
+.stats3 .k{display:block;font-size:11px;color:var(--text-3);font-weight:600;letter-spacing:.01em}
+.stats3 strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:3px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats3 .d{display:block;font-size:11px;color:var(--text-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats3 .d.up{color:var(--ok)} .stats3 .d.down{color:var(--danger)}
+
+.spark{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 10px 6px;background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.spark svg{width:100%;height:72px;display:block;overflow:visible}
+.spark .lg{display:flex;gap:14px;font-size:10.5px;color:var(--text-3);padding:6px 2px 2px}
+.spark .lg i{display:inline-block;width:8px;height:2px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+.flow{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+.flow::-webkit-scrollbar{display:none}
+.flow .fitem{flex:none;width:104px}
+.flow .fthumb{position:relative;width:104px;height:58px;border-radius:10px;overflow:hidden;background:var(--surface-3);border:1px solid var(--line)}
+.flow .fthumb img{width:100%;height:100%;object-fit:cover}
+.flow .fitem p{margin:6px 0 0;font-size:11px;font-weight:700;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow .fitem small{display:block;font-size:10.5px;color:var(--text-3);margin-top:1px}
+
+.vlist{list-style:none;margin:0;padding:0}
+.vlist li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vlist li:first-child{border-top:0;padding-top:0}
+.vlist .vthumb{position:relative;width:92px;height:52px;border-radius:9px;overflow:hidden;background:var(--surface-3);border:1px solid var(--line)}
+.vlist .vthumb img{width:100%;height:100%;object-fit:cover}
+.vlist .t{margin:0;font-size:13px;line-height:1.4;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vlist .m{margin:4px 0 0;font-size:11px;color:var(--text-3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vlist .r{text-align:right;font-size:11px;color:var(--text-3);white-space:nowrap}
+.vlist .r b{display:block;font-size:13px;color:var(--hl);font-weight:800}
+.dur{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.74);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;font-variant-numeric:tabular-nums}
+
+/* ---------- search ---------- */
+.searchbar{display:flex;gap:8px;margin-bottom:10px}
+.searchbar .field{
+  flex:1;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:14px;
+  border:1px solid var(--line-strong);background:var(--surface);
+}
+.searchbar .field svg{width:17px;height:17px;stroke:var(--text-3);fill:none;stroke-width:2;flex:none}
+.searchbar input{flex:1;border:0;background:transparent;min-width:0;font-size:15px;padding:10px 0;outline:none}
+.searchbar input::placeholder{color:var(--text-3)}
+.searchbar .btn.primary{min-height:48px;border-radius:14px;padding:0 18px;flex:none}
+.quick{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px 2px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.frow{display:flex;align-items:center;gap:8px}
+.frow>span{width:32px;flex:none;font-size:11px;color:var(--text-3);font-weight:700}
+.seg{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.seg::-webkit-scrollbar{display:none}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.results-head .sum{font-size:12.5px;color:var(--text-2);font-weight:600}
+.results-head .sum b{color:var(--text);font-size:14px;font-weight:800}
+.results-head .sum .meta{display:block;font-size:11px;color:var(--text-3);font-weight:500;margin-top:1px}
+.rcard{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden;margin-bottom:12px}
+.rthumb{position:relative;aspect-ratio:16/9;background:var(--surface-3)}
+.rthumb img{width:100%;height:100%;object-fit:cover}
+.rthumb .dur{bottom:8px;right:8px;font-size:11px;padding:2px 6px}
+.rbody{padding:12px 14px 14px}
+.rtag{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rtitle{margin:0 0 10px;font-size:15px;line-height:1.42;font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rmetrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-bottom:10px}
+.rmetrics>div{padding:8px 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.rmetrics>div:nth-child(3n){border-right:0}
+.rmetrics>div:nth-child(n+4){border-bottom:0}
+.rmetrics span{display:block;font-size:10.5px;color:var(--text-3);font-weight:600;white-space:nowrap}
+.rmetrics b{display:block;font-size:13.5px;font-weight:800;margin-top:2px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmetrics b.hl{color:var(--hl)}
+.rdesc{margin:0 0 12px;font-size:12px;line-height:1.5;color:var(--text-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ractions{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.ractions .btn{min-height:40px;font-size:12.5px}
+.ractions .btn.saved{background:var(--chip-active);border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent)}
+.ractions a.btn{width:40px;padding:0}
+
+/* ---------- bookmarks ---------- */
+.bm{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:12px;margin-bottom:10px}
+.bm .top{display:grid;grid-template-columns:84px 1fr;gap:10px}
+.bm .thumb{position:relative;width:84px;height:48px;border-radius:8px;overflow:hidden;background:var(--surface-3);border:1px solid var(--line)}
+.bm .thumb img{width:100%;height:100%;object-fit:cover}
+.bm h4{margin:0;font-size:13.5px;line-height:1.4;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bm .sub{margin:4px 0 0;font-size:11px;color:var(--text-3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bm .stats{display:flex;gap:10px;margin-top:8px;font-size:11px;color:var(--text-2);flex-wrap:wrap}
+.bm .stats b{color:var(--text)}
+.bm .note{margin-top:10px;padding:10px;border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--text-2);white-space:pre-wrap;word-break:break-word}
+.bm .note.empty-note{color:var(--text-3);font-style:italic}
+.bm .foot{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bm .who{font-size:11px;font-weight:700;color:var(--accent);background:var(--chip-active);padding:2px 8px;border-radius:999px}
+.bm .tags{display:flex;gap:4px;flex-wrap:wrap}
+.bm .tags span{font-size:10.5px;color:var(--text-3);border:1px solid var(--line);padding:1px 7px;border-radius:999px}
+.bm .foot .grow{flex:1}
+.bm .icon-sm{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);color:var(--text-3)}
+.bm .icon-sm svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9}
+
+/* ---------- sheet / modal ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+.sheet-wrap.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;max-height:86dvh;overflow-y:auto;
+  background:var(--surface);border-radius:22px 22px 0 0;border-top:1px solid var(--line-strong);
+  padding:8px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow);
+  animation:up .22s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes up{from{transform:translateY(16px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:640px){
+  .sheet{left:50%;right:auto;transform:translateX(-50%);width:520px;border-radius:22px;bottom:24px}
+  @keyframes up{from{transform:translate(-50%,16px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+}
+.grab{width:38px;height:4px;border-radius:99px;background:var(--line-strong);margin:6px auto 12px}
+.sheet h3{margin:0 0 4px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.sheet .sub{margin:0 0 16px;font-size:12.5px;color:var(--text-3);line-height:1.5}
+.sheet .sec{margin-top:18px}
+.sheet .sec>h4{margin:0 0 8px;font-size:12px;color:var(--text-3);font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.theme-opt{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);text-align:left}
+.theme-opt.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.swatch{width:34px;height:34px;border-radius:10px;flex:none;border:1px solid var(--line-strong);position:relative;overflow:hidden}
+.swatch b{position:absolute;left:4px;bottom:4px;width:12px;height:12px;border-radius:50%}
+.theme-opt span{font-size:12.5px;font-weight:700}
+.theme-opt small{display:block;font-size:10.5px;color:var(--text-3);font-weight:500}
+.fonts{display:flex;gap:6px;flex-wrap:wrap}
+.font-opt{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:12.5px;font-weight:700}
+.font-opt.active{border-color:var(--accent);color:var(--accent);background:var(--chip-active)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
+.kv:first-of-type{border-top:0}
+.kv span{color:var(--text-3)} .kv b{font-weight:700}
+.codebox{display:flex;gap:6px;align-items:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;word-break:break-all;color:var(--text-2)}
+.fieldbox{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-2);font-size:14px;resize:vertical}
+label.lbl{display:block;font-size:11.5px;font-weight:700;color:var(--text-3);margin:0 0 6px}
+.sheet .row{display:flex;gap:8px;margin-top:14px}
+.sheet .row .btn{flex:1}
+
+/* ---------- login ---------- */
+.gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.gate .box{width:100%;max-width:380px;text-align:center}
+.gate .mark{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:0 auto 18px;font-size:30px;background:linear-gradient(145deg,var(--surface-3),var(--surface));border:1px solid var(--line-strong)}
+.gate h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.gate .sub{margin:0 0 24px;font-size:13.5px;color:var(--text-2);line-height:1.6}
+.gate .field{margin-bottom:10px}
+.gate input{width:100%;min-height:52px;text-align:center;font-size:15px;letter-spacing:.02em;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface);padding:0 14px}
+.gate .err{min-height:18px;font-size:12px;color:var(--danger);margin:8px 0 4px}
+.gate .tip{margin-top:18px;font-size:11.5px;color:var(--text-3);line-height:1.6}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+  background:var(--surface-3);border:1px solid var(--line-strong);color:var(--text);
+  padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:90;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:var(--shadow);max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(min-width:820px){
+  .app{max-width:880px}
+  .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cards-grid .rcard{margin-bottom:0}
+  .rmetrics{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/yt-tracker";
+const LS = { code: "yt.code", theme: "yt.theme", font: "yt.font" };
+const THEMES = [
+  { id: "cocoa", name: "다크 코코아", desc: "따뜻한 갈색", bg: "#1b1714", accent: "#eab776", theme: "#12100f" },
+  { id: "midnight", name: "다크 미드나이트", desc: "차가운 남색", bg: "#131d31", accent: "#5c93ff", theme: "#0b1220" },
+  { id: "light", name: "클린 라이트", desc: "밝은 낮", bg: "#ffffff", accent: "#2f6b4f", theme: "#f5f4f1" },
+  { id: "olive", name: "피클 올리브", desc: "올리브 그린", bg: "#16201a", accent: "#a8cf6d", theme: "#0f1410" }
+];
+const FONTS = [
+  { id: "pretendard", name: "프리텐다드" },
+  { id: "noto", name: "본고딕" },
+  { id: "nanum", name: "나눔고딕" },
+  { id: "system", name: "시스템" }
+];
+const state = {
+  code: localStorage.getItem(LS.code) || "",
+  me: null,
+  tab: (location.hash || "#tracker").slice(1),
+  channels: [],
+  currentId: null,
+  detail: null,
+  loadingTracker: false,
+  search: { q: "", region: "KR", type: "all", order: "cii", days: 30, limit: 20 },
+  results: null,
+  searching: false,
+  bookmarks: [],
+  bmFilter: "all",
+  usage: null,
+  gateErr: ""
+};
+
+/* ---------------- utils ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function fmtCount(n) {
+  const v = Number(n ?? 0);
+  if (!isFinite(v)) return "—";
+  if (v >= 1e8) return (v / 1e8).toFixed(v >= 1e9 ? 0 : 2).replace(/\.?0+$/, "") + "억";
+  if (v >= 1e4) return (v / 1e4).toFixed(v >= 1e6 ? 0 : 1).replace(/\.0$/, "") + "만";
+  if (v >= 1000) return v.toLocaleString("ko-KR");
+  return String(v);
+}
+const fmtNum = (n) => (n === null || n === undefined || n === "" || isNaN(Number(n)) ? "—" : Number(n).toLocaleString("ko-KR"));
+const fmtPct = (n) => (n === null || n === undefined ? "—" : (Number(n) >= 100 ? Number(n).toFixed(1) : Number(n).toFixed(2)).replace(/\.?0+$/, "") + "%");
+const fmtCii = (n) => (n === null || n === undefined ? "—" : fmtCount(n) + "배");
+function fmtDur(sec) {
+  const s = Number(sec ?? 0); if (!s) return "";
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}` : `${m}:${String(ss).padStart(2, "0")}`;
+}
+function fmtDate(iso, withTime = false) {
+  if (!iso) return "";
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const p = (x) => String(x).padStart(2, "0");
+  const base = `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
+  return withTime ? `${base} ${p(d.getHours())}:${p(d.getMinutes())}` : base;
+}
+function ago(iso) {
+  if (!iso) return "";
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return "방금";
+  if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
+  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}일 전`;
+  if (diff < 86400 * 30) return `${Math.floor(diff / (86400 * 7))}주 전`;
+  return fmtDate(iso);
+}
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: { Authorization: "Bearer " + state.code, "Content-Type": "application/json", ...(opts.headers || {}) }
+  });
+  const ct = res.headers.get("content-type") || "";
+  const data = ct.includes("json") ? await res.json() : await res.text();
+  if (!res.ok) throw new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
+  return data;
+}
+
+/* ---------------- theme ---------------- */
+function applyTheme() {
+  const t = localStorage.getItem(LS.theme) || "cocoa";
+  const f = localStorage.getItem(LS.font) || "pretendard";
+  document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.font = f;
+  const meta = $("#metaTheme");
+  const theme = THEMES.find((x) => x.id === t) || THEMES[0];
+  if (meta) meta.setAttribute("content", theme.theme);
+}
+applyTheme();
+
+/* ---------------- gate ---------------- */
+function renderGate() {
+  $("#root").innerHTML = `
+  <div class="gate">
+    <div class="box">
+      <div class="mark">📈</div>
+      <h1>유튜브 트래커</h1>
+      <p class="sub">내 채널 성장과 떡상 영상을<br>한 화면에서 찾는 팀 공용 도구</p>
+      <div class="field"><input id="codeInput" type="text" autocomplete="off" placeholder="팀 코드 입력" aria-label="팀 코드"></div>
+      <div class="err">${esc(state.gateErr)}</div>
+      <button class="btn primary block" id="gateBtn">들어가기</button>
+      <p class="tip">받은 링크에 코드가 들어 있으면 바로 열립니다.<br>코드를 잃어버렸다면 피클에게 다시 요청하세요.</p>
+    </div>
+  </div>`;
+  const go = async () => {
+    const v = $("#codeInput").value.trim();
+    if (!v) return;
+    state.code = v;
+    localStorage.setItem(LS.code, v);
+    state.gateErr = "";
+    await boot();
+  };
+  $("#gateBtn").onclick = go;
+  $("#codeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  $("#codeInput").focus();
+}
+
+/* ---------------- shell ---------------- */
+function renderShell() {
+  const bmCount = state.bookmarks.length;
+  $("#root").innerHTML = `
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">📈</div>
+        <div><h1>유튜브 트래커</h1><p>${esc(state.me?.sender ?? "")}${state.me ? " · " : ""}떡상 찾기</p></div>
+      </div>
+      <div class="top-actions">
+        <button class="quota-chip" data-act="usage" aria-label="유튜브 API 사용량"><span class="dot"></span><span id="quotaText">${state.usage ? fmtNum(state.usage.remaining) : "쿼터"}</span></button>
+        <button class="iconbtn" data-act="settings" aria-label="설정">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.59.8.99 1.45 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="화면 전환">
+      <button class="tab ${state.tab === "tracker" ? "active" : ""}" data-tab="tracker" role="tab" aria-selected="${state.tab === "tracker"}">내 채널</button>
+      <button class="tab ${state.tab === "search" ? "active" : ""}" data-tab="search" role="tab" aria-selected="${state.tab === "search"}">떡상 찾기</button>
+      <button class="tab ${state.tab === "bookmarks" ? "active" : ""}" data-tab="bookmarks" role="tab" aria-selected="${state.tab === "bookmarks"}">보관함${bmCount ? `<span class="cnt">${bmCount}</span>` : ""}</button>
+    </nav>
+    <main id="view"></main>
+  </div>`;
+  renderView();
+}
+
+function renderView() {
+  if (state.tab === "tracker") renderTracker();
+  else if (state.tab === "search") renderSearch();
+  else renderBookmarks();
+  updateQuota();
+}
+function updateQuota() {
+  const el = $("#quotaText");
+  if (el) el.textContent = state.usage ? fmtNum(state.usage.remaining) : "쿼터";
+  const dot = $(".quota-chip .dot");
+  if (dot && state.usage) dot.style.background = state.usage.remaining < 1000 ? "var(--danger)" : state.usage.remaining < 3000 ? "var(--warn)" : "var(--ok)";
+}
+
+/* ---------------- tracker ---------------- */
+function renderTracker() {
+  const v = $("#view");
+  if (state.loadingTracker && !state.channels.length) {
+    v.innerHTML = `<div class="card"><div class="skeleton" style="height:56px"></div><div class="skeleton" style="height:64px;margin-top:16px"></div></div>
+      <div class="card"><div class="skeleton" style="height:84px"></div></div>`;
+    return;
+  }
+  if (!state.channels.length) {
+    v.innerHTML = `<div class="card"><div class="empty"><div class="em">📺</div>
+      <p>추적할 채널을 먼저 추가하세요.<br>핸들(@haruhantip_kr)이나 채널 주소를 넣으면 됩니다.</p>
+      <button class="btn primary" data-act="add-channel">+ 채널 추가</button></div></div>`;
+    return;
+  }
+  const cur = state.channels.find((c) => c.channel_id === state.currentId) || state.channels[0];
+  state.currentId = cur.channel_id;
+  const d = state.detail && state.detail.channel.channel_id === cur.channel_id ? state.detail : null;
+  const ch = d ? d.channel : cur;
+  const videos = d?.videos ?? [];
+  const deltas = d?.deltas ?? cur.deltas ?? {};
+  const day = deltas.day || {};
+  const history = d?.history ?? cur.history ?? [];
+
+  const deltaLine = (val, suffix = "") => {
+    if (val === null || val === undefined) return "오늘 기준";
+    if (val === 0) return `변동 없음`;
+    return `${val > 0 ? "+" : ""}${fmtNum(val)}${suffix} · 오늘`;
+  };
+  const dc = (val) => (val > 0 ? "up" : val < 0 ? "down" : "");
+
+  v.innerHTML = `
+  <div class="chswrap" role="tablist" aria-label="채널 선택">
+    ${state.channels.map((c) => `<button class="chsw ${c.channel_id === cur.channel_id ? "active" : ""}" data-ch="${c.channel_id}">
+      ${c.thumbnail ? `<img src="${esc(c.thumbnail)}" alt="">` : `<span class="ph"></span>`}<span>${esc(c.title)}</span></button>`).join("")}
+    <button class="chsw add" data-act="add-channel">+ 채널 추가</button>
+  </div>
+
+  <section class="card">
+    <div class="hero">
+      <div class="avatar-wrap">${ch.thumbnail ? `<img class="avatar" src="${esc(ch.thumbnail)}" alt="">` : `<div class="avatar"></div>`}</div>
+      <div class="who">
+        <h2>${esc(ch.title)}</h2>
+        <a class="handle" href="${esc(ch.url || "#")}" target="_blank" rel="noopener">${esc(ch.handle || ch.channel_id)} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      </div>
+      <button class="iconbtn" data-act="refresh" aria-label="지금 새로고침">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button class="iconbtn" data-act="channel-menu" aria-label="채널 관리">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+
+    <div class="stats3">
+      <div><span class="k">구독자</span><strong class="num">${fmtCount(ch.subs)}</strong><span class="d ${dc(day.subscribers)}">${deltaLine(day.subscribers)}</span></div>
+      <div><span class="k">총 조회수</span><strong class="num">${fmtCount(ch.total_views)}</strong><span class="d ${dc(day.views)}">${deltaLine(day.views)}</span></div>
+      <div><span class="k">영상</span><strong class="num">${fmtNum(ch.video_count)}</strong><span class="d ${dc(day.videos)}">${deltaLine(day.videos)}</span></div>
+    </div>
+
+    ${sparkBlock(history)}
+
+    <div class="card-head" style="margin:16px 0 8px"><h3>최근 영상 흐름</h3><span class="hint">조회수 · 최신 ${videos.length || 0}개</span></div>
+    ${videos.length ? `<div class="flow">${videos.slice(0, 12).map((x) => `
+      <a class="fitem" href="${esc(x.url)}" target="_blank" rel="noopener">
+        <div class="fthumb"><img src="${esc(x.thumbnail)}" alt="" loading="lazy"><span class="dur">${fmtDur(x.duration_sec)}</span></div>
+        <p>${fmtNum(x.views)}회</p><small>${ago(x.published_at)}</small>
+      </a>`).join("")}</div>` : `<p class="hint">아직 불러온 영상이 없습니다. 새로고침을 눌러 주세요.</p>`}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>최근 영상 성과</h3><span class="hint">성과도 배율 = 조회수 ÷ 구독자</span></div>
+    <ul class="vlist">
+      ${videos.length ? videos.map((x) => `
+        <li>
+          <a class="vthumb" href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.thumbnail)}" alt="" loading="lazy"><span class="dur">${fmtDur(x.duration_sec)}</span></a>
+          <div>
+            <p class="t">${esc(x.title)}</p>
+            <p class="m"><span>${fmtNum(x.views)}회</span><span>·</span><span>${ago(x.published_at)}</span>${x.is_short ? `<span class="badge">쇼츠</span>` : ``}</p>
+          </div>
+          <div class="r"><b>${fmtCii(x.cii)}</b>${fmtPct(x.engagement_rate)} 참여</div>
+        </li>`).join("") : `<li style="display:block;padding:16px 0;color:var(--text-3);font-size:13px">영상 정보가 없습니다.</li>`}
+    </ul>
+  </section>
+  <p class="hint" style="text-align:center;margin:4px 0 8px">스냅샷 ${history.length}일치 · 마지막 갱신 ${ch.updated_at ? ago(ch.updated_at) : "—"}</p>
+  `;
+}
+
+function sparkBlock(history) {
+  if (!history || history.length < 2) {
+    return `<div class="spark" style="padding:16px 12px;text-align:center">
+      <p class="hint" style="margin:0">스냅샷이 하루 1회 쌓입니다. 2일치부터 구독자·조회수 추이가 그려집니다.</p>
+      <p class="hint" style="margin:6px 0 0">오늘 ${fmtNum(history?.[0]?.total_views ?? 0)}회 · ${fmtNum(history?.[0]?.subscribers ?? 0)}명 기록됨</p>
+    </div>`;
+  }
+  const w = 300, h = 72, pad = 4;
+  const vals = history.map((x) => Number(x.total_views) || 0);
+  const subs = history.map((x) => Number(x.subscribers) || 0);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const range = max - min || 1;
+  const pts = vals.map((v, i) => {
+    const x = pad + (i * (w - pad * 2)) / (vals.length - 1);
+    const y = h - pad - ((v - min) / range) * (h - pad * 2);
+    return [x, y];
+  });
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const area = `${path} L${pts[pts.length - 1][0].toFixed(1)},${h} L${pts[0][0].toFixed(1)},${h} Z`;
+  const minS = Math.min(...subs), maxS = Math.max(...subs);
+  const rangeS = maxS - minS || 1;
+  const pts2 = subs.map((v, i) => {
+    const x = pad + (i * (w - pad * 2)) / (subs.length - 1);
+    const y = h - pad - ((v - minS) / rangeS) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  return `<div class="spark">
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="조회수와 구독자 추이">
+      <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".34"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#ga)"/>
+      <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <polyline points="${pts2.join(" ")}" fill="none" stroke="var(--info)" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="lg"><span><i style="background:var(--accent)"></i>총 조회수</span><span><i style="background:var(--info)"></i>구독자</span><span style="margin-left:auto">${fmtDate(history[0]?.taken_on)} ~ ${fmtDate(history[history.length - 1]?.taken_on)}</span></div>
+  </div>`;
+}
+
+/* ---------------- search ---------------- */
+function renderSearch() {
+  const v = $("#view");
+  const s = state.search;
+  const r = state.results;
+  v.innerHTML = `
+  <form class="searchbar" id="searchForm">
+    <div class="field">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="qInput" type="search" enterkeyhint="search" placeholder="키워드 (예: 싱크대 정리)" value="${esc(s.q)}" aria-label="검색어">
+    </div>
+    <button class="btn primary" type="submit" ${state.searching ? "disabled" : ""}>${state.searching ? "찾는 중" : "검색"}</button>
+  </form>
+  <div class="quick">
+    ${["싱크대", "다이소", "주방정리", "생활꿀팁", "욕실청소"].map((k) => `<button class="chipbtn" data-kw="${k}">${k}</button>`).join("")}
+    <button class="chipbtn" data-kw="">인기 급상승</button>
+  </div>
+  <div class="filters">
+    <div class="frow"><span>국가</span><div class="seg">
+      ${[["ALL", "전체"], ["KR", "한국"], ["US", "미국"], ["JP", "일본"]].map(([k, n]) => `<button class="chipbtn ${s.region === k ? "active" : ""}" data-f="region" data-v="${k}">${n}</button>`).join("")}
+    </div></div>
+    <div class="frow"><span>형식</span><div class="seg">
+      ${[["all", "전체"], ["shorts", "쇼츠 ≤60초"], ["long", "롱폼"]].map(([k, n]) => `<button class="chipbtn ${s.type === k ? "active" : ""}" data-f="type" data-v="${k}">${n}</button>`).join("")}
+    </div></div>
+    <div class="frow"><span>정렬</span><div class="seg">
+      ${[["cii", "성과도 배율순"], ["views", "조회수순"], ["engagement", "참여율순"], ["recent", "최신순"]].map(([k, n]) => `<button class="chipbtn ${s.order === k ? "active" : ""}" data-f="order" data-v="${k}">${n}</button>`).join("")}
+    </div></div>
+  </div>
+  ${!r ? `<div class="card"><div class="empty"><div class="em">🔎</div>
+      <p>키워드를 넣고 검색하면 최근 ${s.days}일 안에서<br>구독자 대비 조회수가 큰 영상을 찾아 줍니다.</p>
+      <p class="hint">같은 검색은 4시간 동안 캐시되어 유튜브 API 쿼터를 아낍니다.</p></div></div>`
+    : `
+  <div class="results-head">
+    <div class="sum"><b>${r.count}개</b> · ${esc(r.q || "인기 급상승")}
+      <span class="meta">${r.cached ? `캐시 · ${ago(r.cached_at)} 저장 · ${ago(r.expires_at)}까지` : "새로 검색"} · ${r.total}개 중 상위 ${r.count}</span></div>
+    <button class="btn sm" data-act="csv-results">Excel(CSV)</button>
+  </div>
+  <div class="cards-grid">
+  ${r.items.map((it, i) => resultCard(it, i)).join("")}
+  </div>
+  <p class="hint" style="text-align:center;margin:10px 0 0">이번 검색 ${r.cached ? "0" : fmtNum(r.units)} units · 남은 쿼터 ${state.usage ? fmtNum(state.usage.remaining) : "—"}</p>`}
+  `;
+  const form = $("#searchForm");
+  form.onsubmit = (e) => { e.preventDefault(); state.search.q = $("#qInput").value.trim(); doSearch(false); };
+  v.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
+    state.search[b.dataset.f] = b.dataset.v;
+    if (state.results) doSearch(false); else renderSearch();
+  });
+  v.querySelectorAll("[data-kw]").forEach((b) => b.onclick = () => {
+    state.search.q = b.dataset.kw; $("#qInput").value = b.dataset.kw; doSearch(false);
+  });
+}
+
+function resultCard(it, i) {
+  const saved = (it.saved_by || []).length > 0;
+  return `<article class="rcard">
+    <a class="rthumb" href="${esc(it.url)}" target="_blank" rel="noopener">
+      <img src="${esc(it.thumbnail)}" alt="" loading="lazy">
+      <span class="dur">${fmtDur(it.duration_sec)}</span>
+    </a>
+    <div class="rbody">
+      <div class="rtag"><span class="badge">${it.is_short ? "쇼츠" : "롱폼"}</span><span class="hint">${fmtDate(it.published_at)}</span>
+        ${it.tracked ? `<span class="badge line">추적 중</span>` : ""}</div>
+      <h3 class="rtitle">${esc(it.title)}</h3>
+      <div class="rmetrics">
+        <div><span>구독자</span><b>${fmtCount(it.subscribers)}</b></div>
+        <div><span>조회수</span><b>${fmtCount(it.views)}</b></div>
+        <div><span>채널 기여도</span><b>${fmtPct(it.channel_contribution)}</b></div>
+        <div><span>성과도 배율</span><b class="hl">${fmtCii(it.cii)}</b></div>
+        <div><span>참여율</span><b>${fmtPct(it.engagement_rate)}</b></div>
+        <div><span>총 영상</span><b>${fmtNum(it.channel_video_count)}</b></div>
+      </div>
+      <p class="rdesc">${esc(it.channel_title)} · ${esc((it.description || "").replace(/\s+/g, " ").slice(0, 110))}</p>
+      <div class="ractions">
+        <button class="btn sm ${saved ? "saved" : ""}" data-act="save" data-i="${i}">${saved ? "보관됨" : "보관"}</button>
+        <button class="btn sm" data-act="track" data-i="${i}">+ 트래커</button>
+        <a class="btn sm" href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="유튜브에서 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      </div>
+    </div>
+  </article>`;
+}
+
+async function doSearch(force) {
+  state.searching = true; renderSearch();
+  try {
+    const s = state.search;
+    const qs = new URLSearchParams({
+      q: s.q, region: s.region, type: s.type, order: s.order, days: String(s.days), limit: String(s.limit)
+    });
+    if (force) qs.set("refresh", "1");
+    const data = await api("/search?" + qs.toString());
+    state.results = data;
+    await loadUsage(true);
+    toast(data.cached ? "캐시에서 불러왔습니다 (쿼터 0)" : `새로 검색했습니다 (${fmtNum(data.units)} units)`);
+  } catch (e) {
+    toast("검색 실패: " + e.message);
+    console.error(e);
+  } finally {
+    state.searching = false; renderSearch();
+  }
+}
+
+/* ---------------- bookmarks ---------------- */
+function renderBookmarks() {
+  const v = $("#view");
+  const all = state.bookmarks;
+  const people = [...new Set(all.map((b) => b.added_by))];
+  const list = state.bmFilter === "all" ? all : all.filter((b) => b.added_by === state.bmFilter);
+  v.innerHTML = `
+  <div class="results-head">
+    <div class="sum"><b>${list.length}개</b> 보관
+      <span class="meta">${people.length ? people.join(" · ") : "떡상 찾기에서 보관한 영상"}</span></div>
+    <button class="btn sm" data-act="csv-bookmarks" ${list.length ? "" : "disabled"}>Excel(CSV)</button>
+  </div>
+  ${all.length ? `<div class="quick" style="margin-bottom:12px">
+      <button class="chipbtn ${state.bmFilter === "all" ? "active" : ""}" data-bf="all">전체</button>
+      ${people.map((p) => `<button class="chipbtn ${state.bmFilter === p ? "active" : ""}" data-bf="${esc(p)}">${esc(p)}</button>`).join("")}
+    </div>` : ""}
+  ${list.length ? list.map((b) => bmCard(b)).join("") : `<div class="card"><div class="empty"><div class="em">🗂️</div>
+      <p>아직 보관한 영상이 없습니다.<br>떡상 찾기에서 <b>보관</b>을 누르면 여기 모입니다.</p>
+      <button class="btn primary" data-tab="search">떡상 찾기 열기</button></div></div>`}
+  `;
+  v.querySelectorAll("[data-bf]").forEach((b) => b.onclick = () => { state.bmFilter = b.dataset.bf; renderBookmarks(); });
+  v.querySelectorAll("[data-edit-bm]").forEach((b) => b.onclick = () => openNoteSheet(Number(b.dataset.editBm)));
+}
+
+function bmCard(b) {
+  return `<article class="bm">
+    <div class="top">
+      <a class="thumb" href="https://www.youtube.com/watch?v=${esc(b.video_id)}" target="_blank" rel="noopener">
+        <img src="${esc(b.thumbnail || `https://i.ytimg.com/vi/${esc(b.video_id)}/mqdefault.jpg`)}" alt="" loading="lazy">
+      </a>
+      <div>
+        <h4>${esc(b.title)}</h4>
+        <p class="sub"><span>${esc(b.channel_title || "")}</span>${b.is_short ? `<span class="badge">쇼츠</span>` : ""}<span>${ago(b.created_at)}</span></p>
+      </div>
+    </div>
+    <div class="stats">
+      <span>조회 <b>${fmtCount(b.views)}</b></span>
+      <span>구독 <b>${fmtCount(b.subscribers)}</b></span>
+      <span>배율 <b style="color:var(--hl)">${fmtCii(b.cii)}</b></span>
+      <span>참여 <b>${fmtPct(b.engagement_rate)}</b></span>
+    </div>
+    <div class="note ${b.note ? "" : "empty-note"}" data-edit-bm="${b.id}" role="button" tabindex="0">${esc(b.note || "메모를 남겨 보세요 — 왜 떴는지, 우리 채널에 어떻게 쓸지")}</div>
+    <div class="foot">
+      <span class="who">${esc(b.added_by)}</span>
+      ${(b.tags || []).length ? `<div class="tags">${b.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+      <span class="grow"></span>
+      <button class="icon-sm" data-edit-bm="${b.id}" aria-label="메모 수정"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="icon-sm" data-del-bm="${b.id}" aria-label="보관 삭제"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+    </div>
+  </article>`;
+}
+
+/* ---------------- sheets ---------------- */
+function sheet(html) {
+  const wrap = document.createElement("div");
+  wrap.className = "sheet-wrap open";
+  wrap.innerHTML = `<div class="sheet-bg" data-close></div><div class="sheet"><div class="grab"></div>${html}</div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll("[data-close]").forEach((e) => e.onclick = () => wrap.remove());
+  return wrap;
+}
+
+function openSettings() {
+  const t = localStorage.getItem(LS.theme) || "cocoa";
+  const f = localStorage.getItem(LS.font) || "pretendard";
+  const u = state.usage;
+  const w = sheet(`
+    <h3>설정</h3>
+    <p class="sub">${esc(state.me?.sender ?? "")}${state.me ? ` (${state.me.role === "CEO" ? "대표" : "AI 팀원"})` : ""}로 접속 중</p>
+    <div class="sec"><h4>테마</h4><div class="themes">
+      ${THEMES.map((x) => `<button class="theme-opt ${t === x.id ? "active" : ""}" data-theme-opt="${x.id}">
+        <span class="swatch" style="background:${x.bg}"><b style="background:${x.accent}"></b></span>
+        <span>${x.name}<small>${x.desc}</small></span></button>`).join("")}
+    </div></div>
+    <div class="sec"><h4>글꼴</h4><div class="fonts">
+      ${FONTS.map((x) => `<button class="font-opt ${f === x.id ? "active" : ""}" data-font-opt="${x.id}">${x.name}</button>`).join("")}
+    </div></div>
+    <div class="sec"><h4>유튜브 API 사용량</h4>
+      <div class="kv"><span>오늘 사용</span><b>${u ? fmtNum(u.units_used) + " / " + fmtNum(u.quota_limit) + " units" : "—"}</b></div>
+      <div class="kv"><span>남은 쿼터</span><b>${u ? fmtNum(u.remaining) : "—"}</b></div>
+      <div class="kv"><span>검색 캐시</span><b>${u ? u.cache_entries + "건 · 재사용 " + u.cache_hits + "회" : "—"}</b></div>
+      <p class="hint" style="margin-top:8px">같은 조건 검색은 4시간 캐시로 0 units입니다. 검색 1회 = 100 units.</p>
+    </div>
+    <div class="sec"><h4>내 접속 코드</h4>
+      <div class="codebox">${esc(state.code)}</div>
+      <p class="hint" style="margin-top:6px">이 코드를 가진 사람은 같은 데이터를 보고 쓸 수 있습니다. 팀원에게는 각자 코드를 나눠 주세요.</p>
+    </div>
+    <div class="row"><button class="btn" data-act="logout">코드 다시 입력</button><button class="btn primary" data-close>닫기</button></div>
+  `);
+  w.querySelectorAll("[data-theme-opt]").forEach((b) => b.onclick = () => {
+    localStorage.setItem(LS.theme, b.dataset.themeOpt); applyTheme(); w.remove(); openSettings(); toast("테마를 바꿨습니다");
+  });
+  w.querySelectorAll("[data-font-opt]").forEach((b) => b.onclick = () => {
+    localStorage.setItem(LS.font, b.dataset.fontOpt); applyTheme(); w.remove(); openSettings(); toast("글꼴을 바꿨습니다");
+  });
+  w.querySelector("[data-act=logout]").onclick = () => {
+    localStorage.removeItem(LS.code); state.code = ""; state.me = null; w.remove(); renderGate();
+  };
+}
+
+function openUsage() {
+  const u = state.usage;
+  const w = sheet(`
+    <h3>유튜브 API 쿼터</h3>
+    <p class="sub">하루 10,000 units을 팀이 나눠 씁니다. 같은 검색은 캐시로 아낍니다.</p>
+    <div class="kv"><span>오늘 사용</span><b>${u ? fmtNum(u.units_used) : "—"} units</b></div>
+    <div class="kv"><span>남은 쿼터</span><b>${u ? fmtNum(u.remaining) : "—"}</b></div>
+    <div class="kv"><span>호출 수</span><b>${u ? fmtNum(u.calls) : "—"}</b></div>
+    <div class="kv"><span>캐시 재사용</span><b>${u ? u.cache_hits : "—"}회</b></div>
+    <div class="sec"><h4>단가</h4>
+      <div class="kv"><span>검색 1회</span><b>100 units</b></div>
+      <div class="kv"><span>영상·채널 상세</span><b>1 unit</b></div>
+      <div class="kv"><span>채널 새로고침</span><b>약 4 units</b></div>
+    </div>
+    <div class="row"><button class="btn primary" data-close>확인</button></div>
+  `);
+  w.querySelector("[data-close]").onclick = () => w.remove();
+}
+
+function openAddChannel() {
+  const w = sheet(`
+    <h3>채널 추가</h3>
+    <p class="sub">핸들(@name), 채널 주소, 채널 ID 중 아무거나 넣어도 됩니다.</p>
+    <label class="lbl" for="chInput">채널</label>
+    <input class="fieldbox" id="chInput" placeholder="@haruhantip_kr 또는 youtube.com/@haruhantip_kr" autocomplete="off">
+    <div class="row"><button class="btn" data-close>취소</button><button class="btn primary" id="chGo">추가하기</button></div>
+    <p class="hint" id="chErr" style="color:var(--danger);margin-top:10px"></p>
+  `);
+  const go = async () => {
+    const val = w.querySelector("#chInput").value.trim();
+    if (!val) return;
+    w.querySelector("#chGo").disabled = true;
+    w.querySelector("#chGo").textContent = "찾는 중…";
+    try {
+      const data = await api("/channels", { method: "POST", body: JSON.stringify({ url: val }) });
+      w.remove();
+      await loadChannels();
+      state.currentId = data.channel.channel_id;
+      state.detail = data;
+      state.tab = "tracker"; location.hash = "#tracker"; renderShell();
+      toast(data.created ? `${data.channel.title} 채널을 추가했습니다` : `${data.channel.title} 채널을 새로고침했습니다`);
+    } catch (e) {
+      w.querySelector("#chErr").textContent = e.message;
+      w.querySelector("#chGo").disabled = false;
+      w.querySelector("#chGo").textContent = "추가하기";
+    }
+  };
+  w.querySelector("#chGo").onclick = go;
+  w.querySelector("#chInput").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  w.querySelector("#chInput").focus();
+}
+
+function openChannelMenu() {
+  const ch = state.channels.find((c) => c.channel_id === state.currentId);
+  if (!ch) return;
+  const w = sheet(`
+    <h3>${esc(ch.title)}</h3>
+    <p class="sub">${esc(ch.handle || ch.channel_id)}</p>
+    <button class="btn block" data-refresh style="margin-bottom:8px">지금 새로고침 (약 4 units)</button>
+    <a class="btn block" href="${esc(ch.url || "#")}" target="_blank" rel="noopener" style="margin-bottom:8px">유튜브에서 열기</a>
+    <button class="btn block" data-del style="color:var(--danger)">트래커에서 빼기</button>
+    <div class="row"><button class="btn primary" data-close>닫기</button></div>
+  `);
+  w.querySelector("[data-refresh]").onclick = () => { w.remove(); refreshCurrent(); };
+  w.querySelector("[data-del]").onclick = async () => {
+    if (!confirm(`${ch.title} 채널을 트래커에서 뺄까요? (기록도 함께 지워집니다)`)) return;
+    try {
+      await api(`/channels/${encodeURIComponent(ch.channel_id)}`, { method: "DELETE" });
+      w.remove(); state.detail = null; state.currentId = null;
+      await loadChannels(); renderShell(); toast("채널을 뺐습니다");
+    } catch (e) { toast("실패: " + e.message); }
+  };
+}
+
+function openNoteSheet(bmId) {
+  const b = state.bookmarks.find((x) => Number(x.id) === Number(bmId));
+  if (!b) return;
+  const w = sheet(`
+    <h3>메모 · 태그</h3>
+    <p class="sub">${esc(b.title)}</p>
+    <label class="lbl" for="noteInput">메모</label>
+    <textarea class="fieldbox" id="noteInput" rows="4" placeholder="왜 떴는지, 우리 채널에 어떻게 쓸지">${esc(b.note || "")}</textarea>
+    <label class="lbl" for="tagInput" style="margin-top:10px">태그 (공백·쉼표로 구분)</label>
+    <input class="fieldbox" id="tagInput" value="${esc((b.tags || []).join(" "))}" placeholder="훅 아이디어 주방">
+    <div class="row"><button class="btn" data-close>취소</button><button class="btn primary" id="noteGo">저장</button></div>
+  `);
+  w.querySelector("#noteGo").onclick = async () => {
+    try {
+      await api(`/bookmarks/${b.id}`, { method: "PATCH", body: JSON.stringify({ note: w.querySelector("#noteInput").value, tags: w.querySelector("#tagInput").value }) });
+      w.remove(); await loadBookmarks(); renderShell(); toast("메모를 저장했습니다");
+    } catch (e) { toast("저장 실패: " + e.message); }
+  };
+}
+
+/* ---------------- data ---------------- */
+async function loadUsage(silent) {
+  try {
+    state.usage = await api("/usage");
+    updateQuota();
+  } catch (e) { if (!silent) console.warn(e); }
+}
+async function loadChannels() {
+  const data = await api("/channels");
+  state.channels = data.items || [];
+  if (!state.currentId && state.channels.length) state.currentId = state.channels[0].channel_id;
+}
+async function loadDetail(id, refresh) {
+  const data = await api(`/channels/${encodeURIComponent(id)}${refresh ? "/refresh" : ""}`, { method: refresh ? "POST" : "GET", body: refresh ? "{}" : undefined });
+  state.detail = data;
+  const idx = state.channels.findIndex((c) => c.channel_id === data.channel.channel_id);
+  if (idx >= 0) state.channels[idx] = { ...state.channels[idx], ...data.channel, deltas: data.deltas };
+  return data;
+}
+async function refreshCurrent() {
+  if (!state.currentId) return;
+  toast("새로고침 중…");
+  try {
+    await loadDetail(state.currentId, true);
+    await loadUsage(true);
+    renderTracker(); toast("최신 정보로 갱신했습니다");
+  } catch (e) { toast("갱신 실패: " + e.message); }
+}
+async function loadBookmarks() {
+  const data = await api("/bookmarks?limit=200");
+  state.bookmarks = data.items || [];
+}
+async function saveResult(i, btn) {
+  const it = state.results.items[i];
+  if ((it.saved_by || []).length) {
+    const mine = state.bookmarks.find((b) => b.video_id === it.video_id && b.added_by === (state.me?.sender || ""));
+    if (mine) return openNoteSheet(mine.id);
+  }
+  btn.disabled = true;
+  try {
+    await api("/bookmarks", { method: "POST", body: JSON.stringify({ ...it, note: "" }) });
+    it.saved_by = [...(it.saved_by || []), state.me?.sender || ""];
+    await loadBookmarks();
+    toast("보관함에 담았습니다");
+    renderSearch();
+  } catch (e) { toast("보관 실패: " + e.message); btn.disabled = false; }
+}
+async function trackResult(i, btn) {
+  const it = state.results.items[i];
+  btn.disabled = true; btn.textContent = "추가 중…";
+  try {
+    const data = await api("/channels", { method: "POST", body: JSON.stringify({ channel_id: it.channel_id }) });
+    await loadChannels();
+    it.tracked = true;
+    toast(`${it.channel_title} 채널을 트래커에 넣었습니다`);
+    renderSearch();
+  } catch (e) { toast("추가 실패: " + e.message); btn.disabled = false; btn.textContent = "+ 트래커"; }
+}
+
+/* ---------------- CSV ---------------- */
+function download(name, text) {
+  const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function csvCell(v) {
+  const s = v === null || v === undefined ? "" : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function toCsv(head, rows) {
+  return "\uFEFF" + [head.join(","), ...rows.map((r) => r.map(csvCell).join(","))].join("\r\n");
+}
+function exportResults() {
+  const r = state.results;
+  if (!r) return;
+  const head = ["순위", "제목", "채널", "구독자", "조회수", "성과도 배율(CII)", "참여율(%)", "채널 기여도(%)", "길이(초)", "형식", "게시일", "키워드", "링크"];
+  const rows = r.items.map((it, i) => [i + 1, it.title, it.channel_title, it.subscribers, it.views, it.cii, it.engagement_rate, it.channel_contribution, it.duration_sec, it.is_short ? "쇼츠" : "롱폼", (it.published_at || "").slice(0, 10), r.q || "인기 급상승", it.url]);
+  download(`떡상검색_${(r.q || "인기").replace(/\s+/g, "")}_${new Date().toISOString().slice(0, 10)}.csv`, toCsv(head, rows));
+  toast(`${rows.length}건을 CSV로 저장했습니다`);
+}
+function exportBookmarks() {
+  const list = state.bmFilter === "all" ? state.bookmarks : state.bookmarks.filter((b) => b.added_by === state.bmFilter);
+  const head = ["제목", "채널", "조회수", "구독자", "성과도 배율(CII)", "참여율(%)", "채널 기여도(%)", "형식", "게시일", "키워드", "메모", "태그", "저장한사람", "저장일시", "링크"];
+  const rows = list.map((b) => [b.title, b.channel_title, b.views, b.subscribers, b.cii, b.engagement_rate, b.channel_contribution, b.is_short ? "쇼츠" : "롱폼", (b.published_at || "").slice(0, 10), b.keyword, b.note, (b.tags || []).join(" "), b.added_by, fmtDate(b.created_at, true), `https://www.youtube.com/watch?v=${b.video_id}`]);
+  download(`보관함_${new Date().toISOString().slice(0, 10)}.csv`, toCsv(head, rows));
+  toast(`${rows.length}건을 CSV로 저장했습니다`);
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", (e) => {
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn) {
+    state.tab = tabBtn.dataset.tab;
+    location.hash = "#" + state.tab;
+    renderShell();
+    if (state.tab === "bookmarks") loadBookmarks().then(renderShell).catch(() => {});
+    return;
+  }
+  const chBtn = e.target.closest("[data-ch]");
+  if (chBtn) {
+    state.currentId = chBtn.dataset.ch;
+    state.detail = null;
+    renderTracker();
+    loadDetail(state.currentId, false).then(() => { renderTracker(); autoRefreshIfStale(); }).catch((err) => toast(err.message));
+    return;
+  }
+  const act = e.target.closest("[data-act]");
+  if (!act) return;
+  const a = act.dataset.act;
+  if (a === "settings") openSettings();
+  else if (a === "usage") openUsage();
+  else if (a === "add-channel") openAddChannel();
+  else if (a === "refresh") refreshCurrent();
+  else if (a === "channel-menu") openChannelMenu();
+  else if (a === "csv-results") exportResults();
+  else if (a === "csv-bookmarks") exportBookmarks();
+  else if (a === "save") saveResult(Number(act.dataset.i), act);
+  else if (a === "track") trackResult(Number(act.dataset.i), act);
+  else if (a === "logout") { localStorage.removeItem(LS.code); state.code = ""; renderGate(); }
+  const delBtn = e.target.closest("[data-del-bm]");
+  if (delBtn) {
+    const id = delBtn.dataset.delBm;
+    if (!confirm("이 보관 항목을 지울까요?")) return;
+    api(`/bookmarks/${id}`, { method: "DELETE" }).then(async () => {
+      await loadBookmarks(); renderShell(); toast("삭제했습니다");
+    }).catch((err) => toast("삭제 실패: " + err.message));
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.matches("[data-edit-bm][role=button]")) {
+    openNoteSheet(Number(e.target.dataset.editBm));
+  }
+});
+window.addEventListener("hashchange", () => {
+  const t = (location.hash || "#tracker").slice(1);
+  if (["tracker", "search", "bookmarks"].includes(t) && t !== state.tab) {
+    state.tab = t; renderShell();
+  }
+});
+
+/* ---------------- boot ---------------- */
+async function autoRefreshIfStale() {
+  const ch = state.channels.find((c) => c.channel_id === state.currentId);
+  if (!ch || !ch.updated_at) return;
+  const hours = (Date.now() - new Date(ch.updated_at).getTime()) / 3600_000;
+  if (hours < 1) return;
+  try {
+    await loadDetail(state.currentId, true);
+    await loadUsage(true);
+    renderTracker();
+  } catch (e) { /* 조용히 넘어간다 */ }
+}
+
+async function boot() {
+  const urlCode = new URLSearchParams(location.search).get("code");
+  if (urlCode) { state.code = urlCode.trim(); localStorage.setItem(LS.code, state.code); }
+  if (!state.code) { renderGate(); return; }
+  try {
+    state.me = await api("/me");
+  } catch (e) {
+    localStorage.removeItem(LS.code);
+    state.code = "";
+    state.gateErr = "코드가 맞지 않습니다. 다시 확인해 주세요.";
+    renderGate();
+    return;
+  }
+  $("#root").innerHTML = `<div class="gate"><div class="box"><div class="mark">📈</div><p class="sub">불러오는 중…</p></div></div>`;
+  try {
+    await Promise.all([loadChannels(), loadBookmarks(), loadUsage(true)]);
+  } catch (e) {
+    console.error(e);
+  }
+  renderShell();
+  if (state.tab === "tracker" && state.currentId) {
+    try {
+      await loadDetail(state.currentId, false);
+      renderTracker();
+      autoRefreshIfStale();
+    } catch (e) { console.error(e); }
+  }
+}
+boot();
+</script>
+</body>
+</html>
