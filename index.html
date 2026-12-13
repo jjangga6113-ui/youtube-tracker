@@ -207,7 +207,7 @@ input,textarea{font:inherit;color:inherit}
 .results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
 .results-head .sum{font-size:12.5px;color:var(--text-2);font-weight:600}
 .results-head .sum b{color:var(--text);font-size:14px;font-weight:800}
-.results-head .sum .meta{display:block;font-size:11px;color:var(--text-3);font-weight:500;margin-top:1px}
+.rmeta{font-size:11px;color:var(--text-3);margin:-2px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcard{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:12px;margin-bottom:12px}
 .rtop{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:start;margin-bottom:10px}
 .rthumb{position:relative;width:118px;height:66px;border-radius:10px;overflow:hidden;background:var(--surface-3);border:1px solid var(--line);flex:none}
@@ -585,10 +585,12 @@ function renderTracker() {
 
 function sparkBlock(history) {
   if (!history || history.length < 2) {
-    return `<div class="spark" style="padding:16px 12px;text-align:center">
-      <svg viewBox="0 0 300 40" style="width:100%;height:34px;display:block" aria-hidden="true"><path d="M0 30 H300" stroke="var(--line-strong)" stroke-dasharray="4 4" stroke-width="1"/><circle cx="300" cy="30" r="3" fill="var(--accent)"/></svg>
-      <p class="hint" style="margin:0">스냅샷이 하루 1회 쌓입니다. 2일치부터 구독자·조회수 추이가 그려집니다.</p>
-      <p class="hint" style="margin:6px 0 0">오늘 ${fmtNum(history?.[0]?.total_views ?? 0)}회 · ${fmtNum(history?.[0]?.subscribers ?? 0)}명 기록됨</p>
+    return `<div class="spark" style="padding:12px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge line">오늘 기록</span>
+        <span class="hint">${fmtNum(history?.[0]?.subscribers ?? 0)}명 · ${fmtNum(history?.[0]?.total_views ?? 0)}회 · ${fmtNum(history?.[0]?.video_count ?? 0)}개 영상</span>
+      </div>
+      <p class="hint" style="margin:8px 0 0">스냅샷이 하루 1회 쌓입니다. 내일부터 구독자·조회수 추이 선이 그려집니다.</p>
     </div>`;
   }
   const w = 300, h = 72, pad = 4;
@@ -654,10 +656,10 @@ function renderSearch() {
       <p class="hint">같은 검색은 4시간 동안 캐시되어 유튜브 API 쿼터를 아낍니다.</p></div></div>`
     : `
   <div class="results-head">
-    <div class="sum"><b>${r.count}개</b> · ${esc(r.q || "인기 급상승")}
-      <span class="meta">${r.cached ? `캐시 · ${ago(r.cached_at)} 저장 · ${untilTxt(r.expires_at)} 만료` : "새로 검색"} · ${r.total}개 중 상위 ${r.count}</span></div>
+    <div class="sum"><b>${r.count}개</b> · ${esc(r.q || "인기 급상승")}</div>
     <button class="btn sm" data-act="csv-results">Excel(CSV)</button>
   </div>
+  <p class="rmeta">${r.cached ? `캐시 · ${untilTxt(r.expires_at)} 만료` : "새로 검색"} · ${r.total}개 중 상위 ${r.count} · ${fmtDate(r.searched_at, true)}</p>
   <div class="cards-grid">
   ${r.items.map((it, i) => resultCard(it, i)).join("")}
   </div>
@@ -736,10 +738,10 @@ function renderBookmarks() {
   const list = state.bmFilter === "all" ? all : all.filter((b) => b.added_by === state.bmFilter);
   v.innerHTML = `
   <div class="results-head">
-    <div class="sum"><b>${list.length}개</b> 보관
-      <span class="meta">${people.length ? people.join(" · ") : "떡상 찾기에서 보관한 영상"}</span></div>
+    <div class="sum"><b>${list.length}개</b> 보관</div>
     <button class="btn sm" data-act="csv-bookmarks" ${list.length ? "" : "disabled"}>Excel(CSV)</button>
   </div>
+  <p class="rmeta">${people.length ? people.join(" · ") : "떡상 찾기에서 보관한 영상이 여기 모입니다"}</p>
   ${all.length ? `<div class="quick" style="margin-bottom:12px">
       <button class="chipbtn ${state.bmFilter === "all" ? "active" : ""}" data-bf="all">전체</button>
       ${people.map((p) => `<button class="chipbtn ${state.bmFilter === p ? "active" : ""}" data-bf="${esc(p)}">${esc(p)}</button>`).join("")}
