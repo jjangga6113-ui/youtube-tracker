@@ -454,13 +454,13 @@ function needsLogin() {
   return true;
 }
 
-function doLogout() {
+async function doLogout() {
   localStorage.removeItem(LS.code);
   state.code = "";
   state.me = null;
   document.querySelectorAll(".sheet-wrap").forEach((el) => el.remove());
   renderShell();
-  if (state.currentId) loadDetail(state.currentId, false).then(renderTracker).catch(() => {});
+  await reloadAll(); // 지금 보고 있는 탭을 그대로 다시 그린다
   toast("공개 열람 모드로 바꿨습니다");
 }
 
