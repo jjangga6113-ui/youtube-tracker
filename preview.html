@@ -2,6 +2,11 @@
 <style>body{margin:0;background:#3a3a3a;display:flex;gap:16px;padding:16px;font-family:sans-serif}
 figure{margin:0}figcaption{color:#ddd;font-size:12px;margin-bottom:6px}
 iframe{background:#000;border:1px solid #666;display:block}</style></head><body>
-<figure><figcaption>390 × 844 (모바일)</figcaption><iframe src="./?code=ceo-5968a88b-c4b1b9e6" width="390" height="844"></iframe></figure>
-<figure><figcaption>768 × 900 (태블릿)</figcaption><iframe src="./?code=ceo-5968a88b-c4b1b9e6" width="768" height="900"></iframe></figure>
+<figure><figcaption>390 × 844 (모바일)</figcaption><iframe id="f1" width="390" height="844"></iframe></figure>
+<figure><figcaption>768 × 900 (태블릿)</figcaption><iframe id="f2" width="768" height="900"></iframe></figure>
+<script>
+const code = new URLSearchParams(location.search).get('code') || 'ceo-5968a88b-c4b1b9e6';
+const v = Date.now();
+for (const id of ['f1','f2']) document.getElementById(id).src = './?code=' + code + '&v=' + v;
+</script>
 </body></html>
