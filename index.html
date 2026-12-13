@@ -1041,6 +1041,15 @@ document.addEventListener("click", (e) => {
     loadDetail(state.currentId, false).then(() => { renderTracker(); autoRefreshIfStale(); }).catch((err) => toast(err.message));
     return;
   }
+  const delBtn = e.target.closest("[data-del-bm]");
+  if (delBtn) {
+    const id = delBtn.dataset.delBm;
+    if (!confirm("이 보관 항목을 지울까요?")) return;
+    api(`/bookmarks/${id}`, { method: "DELETE" }).then(async () => {
+      await loadBookmarks(); renderShell(); toast("삭제했습니다");
+    }).catch((err) => toast("삭제 실패: " + err.message));
+    return;
+  }
   const act = e.target.closest("[data-act]");
   if (!act) return;
   const a = act.dataset.act;
@@ -1054,14 +1063,6 @@ document.addEventListener("click", (e) => {
   else if (a === "save") saveResult(Number(act.dataset.i), act);
   else if (a === "track") trackResult(Number(act.dataset.i), act);
   else if (a === "logout") { localStorage.removeItem(LS.code); state.code = ""; renderGate(); }
-  const delBtn = e.target.closest("[data-del-bm]");
-  if (delBtn) {
-    const id = delBtn.dataset.delBm;
-    if (!confirm("이 보관 항목을 지울까요?")) return;
-    api(`/bookmarks/${id}`, { method: "DELETE" }).then(async () => {
-      await loadBookmarks(); renderShell(); toast("삭제했습니다");
-    }).catch((err) => toast("삭제 실패: " + err.message));
-  }
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.matches("[data-edit-bm][role=button]")) {
