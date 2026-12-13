@@ -208,13 +208,15 @@ input,textarea{font:inherit;color:inherit}
 .results-head .sum{font-size:12.5px;color:var(--text-2);font-weight:600}
 .results-head .sum b{color:var(--text);font-size:14px;font-weight:800}
 .results-head .sum .meta{display:block;font-size:11px;color:var(--text-3);font-weight:500;margin-top:1px}
-.rcard{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden;margin-bottom:12px}
-.rthumb{position:relative;aspect-ratio:16/9;background:var(--surface-3)}
+.rcard{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:12px;margin-bottom:12px}
+.rtop{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:start;margin-bottom:10px}
+.rthumb{position:relative;width:118px;height:66px;border-radius:10px;overflow:hidden;background:var(--surface-3);border:1px solid var(--line);flex:none}
 .rthumb img{width:100%;height:100%;object-fit:cover}
-.rthumb .dur{bottom:8px;right:8px;font-size:11px;padding:2px 6px}
-.rbody{padding:12px 14px 14px}
+.rthumb .dur{bottom:5px;right:5px;font-size:10px;padding:1px 5px}
+.rbody{padding:0}
 .rtag{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.rtitle{margin:0 0 10px;font-size:15px;line-height:1.42;font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rtitle{margin:0;font-size:14px;line-height:1.4;font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rchan{margin:4px 0 0;font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rmetrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-bottom:10px}
 .rmetrics>div{padding:8px 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
 .rmetrics>div:nth-child(3n){border-right:0}
@@ -365,11 +367,23 @@ function fmtCount(n) {
 }
 const fmtNum = (n) => (n === null || n === undefined || n === "" || isNaN(Number(n)) ? "—" : Number(n).toLocaleString("ko-KR"));
 const fmtPct = (n) => (n === null || n === undefined ? "—" : (Number(n) >= 100 ? Number(n).toFixed(1) : Number(n).toFixed(2)).replace(/\.?0+$/, "") + "%");
-const fmtCii = (n) => (n === null || n === undefined ? "—" : fmtCount(n) + "배");
+const fmtCii = (n) => {
+  if (n === null || n === undefined) return "—";
+  const v = Number(n);
+  const s = v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(1).replace(/\.0$/, "") : v.toFixed(2).replace(/\.?0+$/, "");
+  return s + "배";
+};
 function fmtDur(sec) {
   const s = Number(sec ?? 0); if (!s) return "";
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}` : `${m}:${String(ss).padStart(2, "0")}`;
+}
+function untilTxt(iso) {
+  if (!iso) return "—";
+  const m = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  if (m <= 0) return "곧";
+  if (m < 60) return m + "분 후";
+  return Math.floor(m / 60) + "시간 " + (m % 60 ? (m % 60) + "분 후" : "후");
 }
 function fmtDate(iso, withTime = false) {
   if (!iso) return "";
@@ -641,7 +655,7 @@ function renderSearch() {
     : `
   <div class="results-head">
     <div class="sum"><b>${r.count}개</b> · ${esc(r.q || "인기 급상승")}
-      <span class="meta">${r.cached ? `캐시 · ${ago(r.cached_at)} 저장 · ${ago(r.expires_at)}까지` : "새로 검색"} · ${r.total}개 중 상위 ${r.count}</span></div>
+      <span class="meta">${r.cached ? `캐시 · ${ago(r.cached_at)} 저장 · ${untilTxt(r.expires_at)} 만료` : "새로 검색"} · ${r.total}개 중 상위 ${r.count}</span></div>
     <button class="btn sm" data-act="csv-results">Excel(CSV)</button>
   </div>
   <div class="cards-grid">
@@ -663,14 +677,19 @@ function renderSearch() {
 function resultCard(it, i) {
   const saved = (it.saved_by || []).length > 0;
   return `<article class="rcard">
-    <a class="rthumb" href="${esc(it.url)}" target="_blank" rel="noopener">
-      <img src="${esc(it.thumbnail)}" alt="" loading="lazy">
-      <span class="dur">${fmtDur(it.duration_sec)}</span>
-    </a>
+    <div class="rtop">
+      <a class="rthumb" href="${esc(it.url)}" target="_blank" rel="noopener">
+        <img src="${esc(it.thumbnail)}" alt="" loading="lazy">
+        <span class="dur">${fmtDur(it.duration_sec)}</span>
+      </a>
+      <div>
+        <div class="rtag"><span class="badge">${it.is_short ? "쇼츠" : "롱폼"}</span><span class="hint">${fmtDate(it.published_at)}</span>
+          ${it.tracked ? `<span class="badge line">추적 중</span>` : ""}</div>
+        <h3 class="rtitle">${esc(it.title)}</h3>
+        <p class="rchan">${esc(it.channel_title)}</p>
+      </div>
+    </div>
     <div class="rbody">
-      <div class="rtag"><span class="badge">${it.is_short ? "쇼츠" : "롱폼"}</span><span class="hint">${fmtDate(it.published_at)}</span>
-        ${it.tracked ? `<span class="badge line">추적 중</span>` : ""}</div>
-      <h3 class="rtitle">${esc(it.title)}</h3>
       <div class="rmetrics">
         <div><span>구독자</span><b>${fmtCount(it.subscribers)}</b></div>
         <div><span>조회수</span><b>${fmtCount(it.views)}</b></div>
@@ -679,7 +698,7 @@ function resultCard(it, i) {
         <div><span>참여율</span><b>${fmtPct(it.engagement_rate)}</b></div>
         <div><span>총 영상</span><b>${fmtNum(it.channel_video_count)}</b></div>
       </div>
-      <p class="rdesc">${esc(it.channel_title)} · ${esc((it.description || "").replace(/\s+/g, " ").slice(0, 110))}</p>
+      <p class="rdesc">${esc((it.description || "").replace(/\s+/g, " ").slice(0, 120)) || "설명 없음"}</p>
       <div class="ractions">
         <button class="btn sm ${saved ? "saved" : ""}" data-act="save" data-i="${i}">${saved ? "보관됨" : "보관"}</button>
         <button class="btn sm" data-act="track" data-i="${i}">+ 트래커</button>
